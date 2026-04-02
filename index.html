@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Shop</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #121212;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
+  padding: 30px;
+}
+
+.item {
+  background: #1d1d1d;
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+  position: relative;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.item.active {
+  box-shadow: 0 0 15px #39d353;
+  border: 2px solid #39d353;
+}
+
+.item img {
+  width: 100%;
+  border-radius: 8px;
+  display: block;
+}
+
+.basket {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 24px;
+  cursor: pointer;
+  color: #ccc;
+  transition: 0.2s;
+}
+
+.basket.active {
+  color: #39d353;
+}
+
+#checkoutBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  background: #222;
+  width: 100%;
+  padding: 10px;
+  text-align: center;
+}
+
+#checkoutBtn {
+  padding: 10px 20px;
+  background: #39d353;
+  border: none;
+  color: #000;
+  font-size: 24px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+#confettiCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="productList">
+  <div class="item" onclick="toggleItem(this)">
+    <img src="https://i.ibb.co/vCX0vT9h/IMG-0544.jpg" alt="Product 1">
+    <div class="basket" onclick="toggleBasket(event, this)">🛒</div>
+  </div>
+  <div class="item" onclick="toggleItem(this)">
+    <img src="https://i.ibb.co/G48ZmLHJ/IMG-0543.jpg" alt="Product 2">
+    <div class="basket" onclick="toggleBasket(event, this)">🛒</div>
+  </div>
+  <div class="item" onclick="toggleItem(this)">
+    <img src="https://i.ibb.co/XxDF1xcn/IMG-0542.jpg" alt="Product 3">
+    <div class="basket" onclick="toggleBasket(event, this)">🛒</div>
+  </div>
+  <div class="item" onclick="toggleItem(this)">
+    <img src="https://i.ibb.co/wNJwSrr4/IMG-0541.jpg" alt="Product 4">
+    <div class="basket" onclick="toggleBasket(event, this)">🛒</div>
+  </div>
+  <div class="item" onclick="toggleItem(this)">
+    <img src="https://i.ibb.co/fVk4N9py/IMG-0545.jpg" alt="Product 5">
+    <div class="basket" onclick="toggleBasket(event, this)">🛒</div>
+  </div>
+  <div class="item" onclick="toggleItem(this)">
+    <img src="https://i.ibb.co/H32VqBq/IMG-0546.jpg" alt="Product 6">
+    <div class="basket" onclick="toggleBasket(event, this)">🛒</div>
+  </div>
+  <div class="item" onclick="toggleItem(this)">
+    <img src="https://i.ibb.co/Z6Z79MVN/IMG-0547.jpg" alt="Product 7">
+    <div class="basket" onclick="toggleBasket(event, this)">🛒</div>
+  </div>
+  <div class="item" onclick="toggleItem(this)">
+    <img src="https://i.ibb.co/B20RYXbY/IMG-0548.jpg" alt="Product 8">
+    <div class="basket" onclick="toggleBasket(event, this)">🛒</div>
+  </div>
+</div>
+
+<div id="checkoutBar">
+  <button id="checkoutBtn" onclick="checkout()">✔️</button>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<script>
+let selectedItems = [];
+
+function toggleItem(item) {
+  item.classList.toggle("active");
+  const basket = item.querySelector(".basket");
+  basket.classList.toggle("active");
+
+  if (item.classList.contains("active")) {
+    if (!selectedItems.includes(item)) selectedItems.push(item);
+  } else {
+    selectedItems = selectedItems.filter(i => i !== item);
+  }
+}
+
+function toggleBasket(e, basket) {
+  e.stopPropagation();
+  const item = basket.parentElement;
+  toggleItem(item);
+}
+
+function checkout() {
+  if (selectedItems.length === 0) return;
+
+  selectedItems.forEach(item => {
+    let clone = item.cloneNode(true);
+    clone.style.position = "fixed";
+    clone.style.top = item.getBoundingClientRect().top + "px";
+    clone.style.left = item.getBoundingClientRect().left + "px";
+    clone.style.width = item.offsetWidth + "px";
+    clone.style.opacity = 1;
+    document.body.appendChild(clone);
+
+    // падіння вниз
+    clone.animate([
+      { transform: `translate(0,0) scale(1)` },
+      { transform: `translate(0, ${window.innerHeight}px) scale(0.2)`, opacity: 0 }
+    ], {
+      duration: 1000,
+      easing: "ease-in"
+    }).onfinish = () => clone.remove();
+  });
+
+  setTimeout(runConfetti, 900);
+}
+
+// конфеті
+function runConfetti() {
+  const canvas = document.getElementById("confettiCanvas");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext("2d");
+
+  let pieces = [];
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+
+  for (let i = 0; i < 300; i++) {
+    const angle = Math.random() * 2 * Math.PI;
+    const speed = Math.random() * 8 + 4;
+    pieces.push({
+      x: centerX,
+      y: centerY,
+      r: Math.random() * 8 + 4,
+      dx: Math.cos(angle) * speed,
+      dy: Math.sin(angle) * speed,
+      color: `hsl(${Math.random() * 360},100%,50%)`
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      ctx.beginPath();
+      ctx.fillStyle = p.color;
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+      p.x += p.dx;
+      p.y += p.dy;
+      p.dy += 0.2;
+      p.x += Math.sin(p.y*0.05)*0.5;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+  setTimeout(()=>ctx.clearRect(0,0,canvas.width,canvas.height),3000);
+}
+</script>
+
+</body>
+</html>
